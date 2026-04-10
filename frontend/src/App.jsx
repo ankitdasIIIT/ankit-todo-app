@@ -1,120 +1,144 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import { useEffect, useState } from 'react'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [todos, setTodos] = useState([])
+  const [title, setTitle] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  const fetchTodos = async () => {
+    try {
+      setError('')
+      const response = await fetch('/api/todos')
+
+      if (!response.ok) {
+        throw new Error('Could not load todos')
+      }
+
+      const data = await response.json()
+      setTodos(data)
+    } catch (fetchError) {
+      setError(fetchError.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchTodos()
+  }, [])
+
+  const addTodo = async (event) => {
+    event.preventDefault()
+    const cleanTitle = title.trim()
+
+    if (!cleanTitle) {
+      return
+    }
+
+    try {
+      setError('')
+      const response = await fetch('/api/todos', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ title: cleanTitle }),
+      })
+
+      if (!response.ok) {
+        throw new Error('Could not create todo')
+      }
+
+      setTitle('')
+      fetchTodos()
+    } catch (createError) {
+      setError(createError.message)
+    }
+  }
+
+  const toggleTodo = async (id) => {
+    try {
+      setError('')
+      const response = await fetch(`/api/todos/${id}/toggle`, {
+        method: 'PATCH',
+      })
+
+      if (!response.ok) {
+        throw new Error('Could not update todo')
+      }
+
+      fetchTodos()
+    } catch (toggleError) {
+      setError(toggleError.message)
+    }
+  }
+
+  const deleteTodo = async (id) => {
+    try {
+      setError('')
+      const response = await fetch(`/api/todos/${id}`, {
+        method: 'DELETE',
+      })
+
+      if (!response.ok) {
+        throw new Error('Could not delete todo')
+      }
+
+      fetchTodos()
+    } catch (deleteError) {
+      setError(deleteError.message)
+    }
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <main className="page">
+      <section className="card">
+        <h1>Todo Manager</h1>
+        <p className="subtitle">React + Node.js + MongoDB</p>
 
-      <div className="ticks"></div>
+        <form onSubmit={addTodo} className="todo-form">
+          <input
+            type="text"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder="Add a new task"
+          />
+          <button type="submit">Add</button>
+        </form>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
+        {error && <p className="error">{error}</p>}
+
+        {loading ? (
+          <p className="status">Loading todos...</p>
+        ) : todos.length === 0 ? (
+          <p className="status">No tasks yet. Add your first task.</p>
+        ) : (
+          <ul className="todo-list">
+            {todos.map((todo) => (
+              <li key={todo._id}>
+                <button
+                  type="button"
+                  className={`toggle ${todo.completed ? 'done' : ''}`}
+                  onClick={() => toggleTodo(todo._id)}
+                >
+                  {todo.completed ? 'Done' : 'Pending'}
+                </button>
+                <span className={todo.completed ? 'completed' : ''}>{todo.title}</span>
+                <button
+                  type="button"
+                  className="danger"
+                  onClick={() => deleteTodo(todo._id)}
+                >
+                  Delete
+                </button>
+              </li>
+            ))}
           </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
+        )}
       </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    </main>
   )
 }
 
