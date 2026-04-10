@@ -1,4 +1,4 @@
-# Assignment 03 - Phase 1 (React + Node + MongoDB)
+# Assignment 03 - Phase 1 and Phase 2 (React + Node + MongoDB)
 
 This project contains a two-tier application:
 - Frontend: React (Vite)
@@ -38,6 +38,29 @@ npm run dev
 ```
 
 Frontend runs at `http://localhost:5173` and proxies `/api` to the backend.
+
+## Docker Setup
+
+Build and run the full stack with Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+Then open the application at `http://localhost:8080`.
+
+If you want to run MongoDB separately first, you can also use:
+
+```bash
+docker run -d --name ass03-mongo -p 27017:27017 -v ass03_mongo_data:/data/db mongo:7
+```
+
+To build individual images:
+
+```bash
+docker build -t ass03-backend ./backend
+docker build -t ass03-frontend ./frontend
+```
 
 ## API Endpoints
 
