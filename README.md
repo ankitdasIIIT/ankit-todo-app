@@ -47,6 +47,39 @@ Build and run the full stack with Docker Compose:
 docker compose up --build
 ```
 
+
+## Kubernetes Setup with Minikube
+
+Start Minikube:
+
+```bash
+minikube start
+```
+
+Build the images locally and load them into Minikube:
+
+```bash
+docker build -t ass03-backend:latest ./backend
+docker build -t ass03-frontend:latest ./frontend
+minikube image load ass03-backend:latest
+minikube image load ass03-frontend:latest
+```
+
+Apply the Kubernetes manifests:
+
+```bash
+kubectl apply -k k8s
+kubectl get pods
+kubectl get svc
+```
+
+Open the app through the frontend service:
+
+```bash
+minikube service frontend-service --url
+```
+
+The frontend talks to the backend through the in-cluster service `backend-service`, and the backend connects to MongoDB through `mongo-service`.
 Then open the application at `http://localhost:8080`.
 
 If you want to run MongoDB separately first, you can also use:
